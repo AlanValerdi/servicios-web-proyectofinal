@@ -15,3 +15,6 @@ main.py
 
 # PRUEBA DE ENDPOINTS
 http://127.0.0.1:8000/docs/
+
+# Correr menu grafico
+streamlit run menu_grafico.py
