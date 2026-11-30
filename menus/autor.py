@@ -1,4 +1,6 @@
 from menus.utils import URL_SERVER, pedir_opcion, pedir_id
+from menus.utils import _respuesta
+import streamlit as st
 
 import requests
 
@@ -67,3 +69,57 @@ def mostrar_menu_autor():
             modificar_autor()
         elif opcion == 5:
             eliminar_autor()
+
+
+# menu grafico
+
+def render():
+    st.header("Autor")
+
+    crear, modificar, eliminar, por_id, todos = st.tabs(
+        ["Crear", "Modificar", "Eliminar", "Consultar por ID", "Consultar todos"]
+    )
+
+    with crear:  
+        with st.form("form_crear_autor", clear_on_submit=True):
+            nombre = st.text_input("Nombre del autor")
+            enviar = st.form_submit_button("Crear autor")
+        if enviar:
+            if not nombre.strip():
+                st.warning("El nombre no puede estar vacío")
+            else:
+                r = requests.post(f"{URL_SERVER}/autor", json={"nombre": nombre.strip()})
+                _respuesta(r, "Autor creado con éxito")
+
+    with modificar:  
+        with st.form("form_modificar_autor"):
+            id_autor = st.number_input("ID del autor", min_value=1, step=1)
+            nuevo_nombre = st.text_input("Nuevo nombre")
+            enviar = st.form_submit_button("Modificar autor")
+        if enviar:
+            r = requests.put(f"{URL_SERVER}/autor/{int(id_autor)}", json={"nombre": nuevo_nombre.strip()})
+            _respuesta(r, "Autor modificado con éxito")
+
+    with eliminar:  
+        with st.form("form_eliminar_autor"):
+            id_autor = st.number_input("ID del autor", min_value=1, step=1)
+            enviar = st.form_submit_button("Eliminar autor")
+        if enviar:
+            r = requests.delete(f"{URL_SERVER}/autor/{int(id_autor)}")
+            _respuesta(r, "Autor eliminado con éxito")
+
+    with por_id:  
+        with st.form("form_consultar_autor"):
+            id_autor = st.number_input("ID del autor", min_value=1, step=1)
+            enviar = st.form_submit_button("Consultar")
+        if enviar:
+            r = requests.get(f"{URL_SERVER}/autor/{int(id_autor)}")
+            _respuesta(r)
+
+    with todos:  
+        if st.button("Cargar autores"):
+            r = requests.get(f"{URL_SERVER}/autores")
+            if r.ok:
+                st.dataframe(r.json(), use_container_width=True)
+            _respuesta(r)
+    

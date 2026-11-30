@@ -1,4 +1,5 @@
-from menus.utils import URL_SERVER, pedir_opcion, pedir_id
+from menus.utils import URL_SERVER, pedir_opcion, pedir_id, _respuesta
+import streamlit as st
 
 import requests
 
@@ -70,3 +71,58 @@ def mostrar_menu_usuario():
             print("Volviendo al menu principal")
         else:
             print("Opcion invalida")
+
+def render():
+    st.header("Usuario")
+
+    crear_usuarioui, mostrar_usuarioui, mostrar_usuariosui, editar_usuarioui, eliminar_usuarioui = st.tabs(
+        ["Crear Usuario", "Mostrar Usuario", "Mostrar Usuarios", "Editar Usuarios", "Eliminar Usuarios"]
+    )
+
+    with crear_usuarioui:
+        with st.form("crear_usuarioui"):
+            nombre = st.text_input("Nombre del usuario")
+            password = st.text_input("Contraseña")
+            enviar = st.form_submit_button("Crear")
+
+        if enviar:
+            respuesta = requests.post(f"{URL_SERVER}/usuario", json={"nombre": nombre, "password": password})
+            _respuesta(respuesta)
+
+    with mostrar_usuarioui:
+        with st.form("mostrar_usuarioui"):
+            id_usuario = st.number_input("ID del usuario", min_value=1, step=1)
+            enviar = st.form_submit_button("Consultar")
+        if enviar:
+            respuesta = requests.get(f"{URL_SERVER}/usuario/{id_usuario}")    
+            _respuesta(respuesta)
+
+    with mostrar_usuariosui:
+        with st.form("mostrar_usuariosui"):
+            enviar = st.form_submit_button("Consultar")
+
+        if enviar:
+            respuesta = requests.get(f"{URL_SERVER}/usuarios")
+            _respuesta(respuesta)
+        pass
+
+    with editar_usuarioui:
+        with st.form("editar_usarioui"):
+            nuevo_nombre = st.text_input("Nuevo nombre")
+            nueva_password = st.text_input("Nueva contraseña")
+            enviar = st.form_submit_button("Editar")
+        if enviar:
+            respuesta = requests.put(
+                    f"{URL_SERVER}/usuario/{id_usuario}",
+                    json={"nombre": nuevo_nombre, "password": nueva_password}
+                )
+            _respuesta(respuesta)
+
+    with eliminar_usuarioui:
+        with st.form("eliminar_usuarioui"):
+            id_usuario = st.number_input("ID del usuario a eliminar", min_value=1, step=1)
+            enviar = st.form_submit_button("Eliminar")
+
+        if enviar:
+            respuesta = requests.delete(f"{URL_SERVER}/usuario/{id_usuario}")
+            _respuesta(respuesta)

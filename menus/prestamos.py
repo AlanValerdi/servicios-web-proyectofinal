@@ -1,7 +1,8 @@
-from menus.utils import URL_SERVER, pedir_opcion, pedir_id
+from menus.utils import URL_SERVER, pedir_opcion, pedir_id, _respuesta
 
 import requests
 import json
+import streamlit as st
 
 def mostrar_prestamo():
     id = pedir_id(" \n Ingresa el ID del prestamo del que quieres obtener información: \n")
@@ -68,3 +69,57 @@ def mostrar_menu_prestamo():
             renovar_prestamo()
         elif opcion == 5:
             devolver_prestamo()
+
+def render():
+    st.header("Prestamos")
+
+    mostrar_prestamoui, mostrar_prestamosui, crear_prestamoui, renovar_prestamoui, devolver_prestamoui = st.tabs(
+        ["Mostrar prestamo", "Mostrar prestamos", "Crear prestamos", "Renovar prestamos", "Devolver prestamos"]
+    )
+
+    with mostrar_prestamoui:
+        with st.form("mostrar_prestamouiform"):
+            id_libro = st.number_input("ID del prestamo", min_value=1, step=1)
+            enviar = st.form_submit_button("Consultar")
+
+        if enviar:
+            respuesta = requests.get(f"{URL_SERVER}/prestamo/{id_libro}")
+            _respuesta(respuesta)
+
+    with mostrar_prestamosui:
+        with st.form("mostrar_prestamosuiform"):
+            enviar = st.form_submit_button("Consultar prestamos")
+
+        if enviar:
+            respuesta = requests.get(f"{URL_SERVER}/prestamos")
+            _respuesta(respuesta)
+
+
+    with crear_prestamoui:
+        with st.form("crear_prestamosuiform"):
+            id_usuario = st.number_input("ID del usuario", min_value=1, step=1)
+            id_libro = st.number_input("ID del libro", min_value=1, step=1)
+
+            enviar = st.form_submit_button("Crear prestamo")
+
+        if enviar:
+            respuesta = requests.post(f"{URL_SERVER}/prestamo", json={"usuario": id_usuario, "libro": id_libro})
+            _respuesta(respuesta)
+    
+    with renovar_prestamoui:
+        with st.form("renovar_prestamoui"):
+            id_libro = st.number_input("ID del prestamo", min_value=1, step=1)
+            enviar = st.form_submit_button("Consultar")
+
+        if enviar:
+            respuesta = requests.patch(f"{URL_SERVER}/prestamo/{id}/renovar")
+            _respuesta(respuesta)
+
+    with devolver_prestamoui:
+        with st.form("devolver_prestamoui"):
+            id_libro = st.number_input("ID del prestamo", min_value=1, step=1)
+            enviar = st.form_submit_button("Consultar")
+
+        if enviar:
+            respuesta = requests.patch(f"{URL_SERVER}/prestamo/{id}/devolver")
+            _respuesta(respuesta)

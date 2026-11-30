@@ -1,5 +1,5 @@
-from menus.utils import URL_SERVER, pedir_opcion, pedir_id
-
+from menus.utils import URL_SERVER, pedir_opcion, pedir_id, _respuesta
+import streamlit as st
 import requests
 
 def mostrar_libro():
@@ -111,3 +111,70 @@ def mostrar_menu_libro():
 
         else:
             print("Opcion invalida")
+
+# Menu grafico 
+def render():
+    st.header("Libro")
+
+    mostrar_libros_idui, mostrar_libroui, crear_librosui, modificar_librosui, eliminar_libroui = st.tabs(
+        ["Mostrar todos los libros", "Consultar por ID", "Crear", "Modificar", "Eliminar"]
+    )
+
+    with mostrar_libros_idui:
+        st.form("mostrar_librosform")
+        if st.button("Cargar Libros"):
+            respuesta = requests.get(f"{URL_SERVER}/libros")
+            _respuesta(respuesta)
+
+    with mostrar_libroui:
+        with st.form("mostrar_libroform"):
+            id_libro = st.number_input("ID del libro", min_value=1, step=1)
+            enviar = st.form_submit_button("Consultar")
+        if enviar:
+            respuesta = requests.get(f"{URL_SERVER}/libro/{id_libro}")
+            _respuesta(respuesta)
+
+    with crear_librosui:
+        with st.form("crear_libroform"):
+            id_autor = st.number_input("ID del autor", min_value=1, step=1)
+            titulo = st.text_input("Titulo del libro")
+            cantidad = st.number_input("Cantidad en stock", min_value=1, step=1)
+            
+            enviar = st.form_submit_button("Crear")
+        if enviar:
+            respuesta = requests.post(
+                f"{URL_SERVER}/libro",
+                json={
+                    "id_autor": id_autor,
+                    "titulo": titulo,
+                    "cantidad": cantidad
+                }
+            )
+            _respuesta(respuesta)
+
+    with modificar_librosui:
+        with st.form("modificar_libroform"):
+            id_libro = st.number_input("ID del libro que quieres modificar", min_value=1, step=1)
+            id_autor = st.number_input("ID del nuevo autor", min_value=1, step=1)
+            nuevo_titulo = st.text_input("Nuevo titulo")
+            nueva_cantidad = st.number_input("Nueva cantidad en stock", min_value=1, step=1)
+
+            boton = st.form_submit_button("Modificar")
+
+        if boton:
+            respuesta = requests.put(
+                f"{URL_SERVER}/libro/{id}",
+                json={
+                    "id_autor": id_autor,
+                    "titulo": nuevo_titulo,
+                    "cantidad": nueva_cantidad
+                }
+            )
+
+    with eliminar_libroui:
+        with st.form("eliminar_libroform"):
+            id_libro = st.number_input("ID del libro que quieres eliminar", min_value=1, step=1)
+
+            if st.form_submit_button("Eliminar"):
+                respuesta = requests.delete(f"{URL_SERVER}/libro/{id_libro}")
+                _respuesta(respuesta)
